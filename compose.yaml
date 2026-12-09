@@ -1,0 +1,30 @@
+services:
+  servidor:
+    build: .
+    image: lab-redes
+    container_name: servidor
+    hostname: servidor
+    init: true 
+    working_dir: /app
+    volumes:
+      - ./:/app
+    cap_add:
+      - NET_ADMIN 
+      - NET_RAW 
+    command: >
+      sh -c "openssl req -x509 -newkey rsa:2048 -keyout questao2/key.pem -out questao2/cert.pem
+      -days 365 -nodes -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1
+      && sleep infinity"
+    ports:
+      - "8080:8080" 
+      - "4443:4443" 
+      - "9000:9000"
+    networks:
+      lab:
+        ipv4_address: 172.30.0.10
+
+networks:
+  lab:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
